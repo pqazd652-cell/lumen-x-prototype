@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LUMEN X — MAX Edition</title>
+<style>
+  :root{
+    --bg:#0E0F13; --panel:#171922; --gold:#D4AF37; --neon:#FFD966;
+    --text:#EDEDED; --muted:#8A8F9C; --ok:#4ADE80; --danger:#F87171;
+    --temp:1;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    background:radial-gradient(circle at 50% 0%,#1a1c26,#0E0F13 70%);
+    color:var(--text);min-height:100vh;
+    display:flex;justify-content:center;padding:20px;
+    overflow-x:hidden;
+  }
+  #light{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity .25s ease,filter .25s ease;mix-blend-mode:screen}
+  #light.on{opacity:1}
+  #light.eco{filter:brightness(.55) saturate(.9)}
+  #light.std{filter:brightness(.85) saturate(1)}
+  #light.turbo{filter:brightness(1.35) saturate(1.15)}
+  #flash{position:fixed;inset:0;pointer-events:none;z-index:2;background:#fff;opacity:0}
+  #flash.fire{animation:flash .35s ease-out}
+  @keyframes flash{0%{opacity:.9}100%{opacity:0}}
+  #strobe{position:fixed;inset:0;pointer-events:none;z-index:3;background:#fff;opacity:0}
+  #strobe.sos{animation:sos 1.2s infinite}
+  #strobe.strobe{animation:strobe .12s infinite}
+  @keyframes sos{0%,100%{opacity:0}10%,30%,50%{opacity:.85}20%,40%,60%{opacity:0}}
+  @keyframes strobe{0%,49%{opacity:.95}50%,100%{opacity:0}}
+  #vignette{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .3s;background:radial-gradient(circle at 50% 30%,transparent 40%,rgba(0,0,0,.35) 85%),radial-gradient(circle at 50% 30%,transparent 55%,rgba(0,0,0,.55) 100%)}
+  #vignette.on{opacity:1}
+  .phone{position:relative;z-index:10;width:380px;background:var(--panel);border-radius:32px;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.04);transition:box-shadow .3s,background .3s}
+  body.lit .phone{box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 60px rgba(255,220,120,.35),0 0 0 1px rgba(255,255,255,.08);background:#1c1f2b}
+  header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+  .brand{font-weight:700;letter-spacing:2px;font-size:14px;color:var(--gold)}
+  .wallet-chip{background:#0E0F13;padding:8px 14px;border-radius:14px;font-size:13px;border:1px solid rgba(212,175,55,.3)}
+  .wallet-chip b{color:var(--neon)}
+  .switch{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);margin-bottom:12px;cursor:pointer;user-select:none}
+  .switch input{accent-color:var(--gold)}
+  .torch{display:flex;flex-direction:column;align-items:center;gap:16px;padding:10px 0 20px}
+  .glow{width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#FFD96655,transparent 70%);display:flex;align-items:center;justify-content:center;transition:.3s}
+  .glow.on{background:radial-gradient(circle,#FFD966cc,transparent 70%);filter:drop-shadow(0 0 60px #FFD966) drop-shadow(0 0 120px #FFB800)}
+  .btn-power{width:150px;height:150px;border-radius:50%;border:none;cursor:pointer;font-size:40px;background:linear-gradient(145deg,#2a2d3a,#14161f);color:var(--gold);box-shadow:inset 0 0 20px #000,0 10px 30px rgba(0,0,0,.6);transition:.2s}
+  .btn-power:active{transform:scale(.95)}
+  .btn-power.off-locked{color:var(--danger);box-shadow:inset 0 0 20px #000,0 0 30px rgba(248,113,113,.5)}
+  .modes{display:flex;gap:8px;margin-top:6px}
+  .mode{padding:8px 14px;border-radius:12px;background:#0E0F13;border:1px solid #222;font-size:12px;cursor:pointer;color:var(--muted);transition:.2s}
+  .mode.active{border-color:var(--gold);color:var(--neon);background:#1a1608}
+  .special{display:flex;gap:8px;margin-top:6px}
+  .special .mode{font-size:11px;padding:7px 12px}
+  .slider-row{width:100%;display:flex;align-items:center;gap:10px;font-size:11px;color:var(--muted);margin-top:4px}
+  .slider-row input[type=range]{flex:1;accent-color:var(--gold);height:4px}
+  .temp-preview{width:22px;height:22px;border-radius:50%;border:1px solid #333;box-shadow:0 0 12px rgba(255,220,120,.5);transition:background .2s,box-shadow .2s}
+  .status{font-size:13px;color:var(--muted);text-align:center;min-height:20px}
+  .status.warn{color:var(--danger)}
+  .status.ok{color:var(--ok)}
+  .card{background:linear-gradient(135deg,#1d2030,#12141c);border-radius:20px;padding:20px;margin:12px 0;border:1px solid rgba(212,175,55,.15)}
+  .balance{font-size:32px;font-weight:700;color:var(--neon)}
+  .label{font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px}
+  .btn{width:100%;padding:14px;border-radius:14px;border:none;cursor:pointer;font-weight:600;font-size:14px;transition:.2s;margin-top:10px}
+  .btn-primary{background:linear-gradient(135deg,var(--gold),#b8901f);color:#111}
+  .btn-primary:hover{filter:brightness(1.1)}
+  .btn-ghost{background:#0E0F13;color:var(--text);border:1px solid #2a2d3a}
+  .amounts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+  .amount{padding:12px;border-radius:12px;background:#0E0F13;border:1px solid #222;text-align:center;cursor:pointer;font-size:14px}
+  .amount.active{border-color:var(--gold);color:var(--neon)}
+  .tx{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #222;font-size:13px}
+  .tx:last-child{border:none}
+  .tx .plus{color:var(--ok)}
+  .tx .minus{color:var(--danger)}
+  .premium-card{background:linear-gradient(135deg,#2a2410,#1a1508);border:1px solid var(--gold);border-radius:20px;padding:20px;margin-top:14px}
+  .premium-card h3{color:var(--gold);font-size:18px;margin-bottom:8px}
+  .premium-card p{font-size:13px;color:var(--muted);margin-bottom:12px}
+  .badge{display:inline-block;background:var(--gold);color:#111;font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px;margin-left:6px}
+  .hidden{display:none}
+  .disclaimer{font-size:10px;color:#555;text-align:center;margin-top:16px;line-height:1.5}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+  .modal.hidden{display:none}
+  .modal-box{background:var(--panel);border-radius:24px;padding:28px;max-width:340px;width:100%;border:1px solid var(--gold);text-align:center}
+  .modal-box h2{color:var(--gold);font-size:20px;margin-bottom:12px}
+  .modal-box p{font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.6}
+</style>
+</head>
+<body>
+<div id="light"></div><div id="flash"></div><div id="strobe"></div><div id="vignette"></div>
+<div class="phone">
+  <header><div class="brand">LUMEN X</div><div class="wallet-chip">💰 <b id="chip-balance">0</b> ₽</div></header>
+  <label class="switch"><input type="checkbox" id="honest-mode" onchange="toggleHonest()"> 🎭 Честный режим</label>
+  <section class="torch">
+    <div class="glow" id="glow"><button class="btn-power" id="power" onclick="handlePower()">⏻</button></div>
+    <div class="modes"><div class="mode active" data-mode="eco" onclick="setMode(this)">Эконом</div><div class="mode" data-mode="std" onclick="setMode(this)">Стандарт</div><div class="mode" data-mode="turbo" onclick="setMode(this)">Турбо 🔒</div></div>
+    <div class="special"><div class="mode" id="sosBtn" onclick="toggleSpecial('sos')">🆘 SOS</div><div class="mode" id="strobeBtn" onclick="toggleSpecial('strobe')">✨ Стробоскоп</div></div>
+    <div class="slider-row"><span>2700K</span><input type="range" id="temp" min="0" max="100" value="35" oninput="setTemp()"><span>6500K</span><div class="temp-preview" id="tempPreview"></div></div>
+    <div class="status" id="status">Нажми, чтобы включить — бесплатно</div>
+  </section>
+  <section><div class="label">Баланс кошелька</div><div class="card"><div class="balance"><span id="balance">0</span> ₽</div><button class="btn btn-primary" onclick="showTopup()">➕ Пополнить</button><button class="btn btn-ghost" onclick="showHistory()">📜 История</button></div></section>
+  <section id="topup" class="hidden"><div class="label">Пополнение</div><div class="amounts"><div class="amount" onclick="pickAmount(this,500)">500 ₽</div><div class="amount" onclick="pickAmount(this,1000)">1000 ₽</div><div class="amount" onclick="pickAmount(this,2000)">2000 ₽</div></div><button class="btn btn-primary" onclick="doTopup()">Оплатить <span id="pick-sum">0</span> ₽</button><button class="btn btn-ghost" onclick="hideTopup()">Отмена</button></section>
+  <section id="history" class="hidden"><div class="label">История</div><div class="card" id="tx-list"></div><button class="btn btn-ghost" onclick="hideHistory()">Назад</button></section>
+  <div class="premium-card"><h3>LUMEN X Prestige <span class="badge">PREMIUM</span></h3><p>Разблокирует «Выключить», Турбо, SOS/Стробоскоп и реальную вспышку телефона. Навсегда.</p><button class="btn btn-primary" onclick="buyPremium()">Купить за 2000 ₽</button></div>
+  <div class="disclaimer">⚠️ Сатирический прототип. «Плата за выключение» — тёмный паттерн. В реальном продукте так нельзя.</div>
+</div>
+<div class="modal hidden" id="modal"><div class="modal-box"><h2 id="modal-title">🔒 Выключение заблокировано</h2><p id="modal-text"></p><button class="btn btn-primary" onclick="closeModal()">Понятно</button></div></div>
+<script>
+  let balance=0,picked=0,isOn=false,premium=false,honest=false,mode='eco',temp=35,special=null,transactions=[];
+  const $=id=>document.getElementById(id);
+  let audioCtx=null;
+  function clickSound(){try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='square';o.frequency.setValueAtTime(1200,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(600,audioCtx.currentTime+.04);g.gain.setValueAtTime(.08,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.06);o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.07)}catch(e){}}
+  let torchStream=null,torchTrack=null;
+  async function setRealTorch(on){try{if(on){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return false;torchStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});torchTrack=torchStream.getVideoTracks()[0];if(torchTrack.getCapabilities&&torchTrack.getCapabilities().torch){await torchTrack.applyConstraints({advanced:[{torch:true}]});return true}else{torchTrack.stop();torchStream=null;torchTrack=null;return false}}else{if(torchTrack){try{await torchTrack.applyConstraints({advanced:[{torch:false}]})}catch(e){}torchTrack.stop()}if(torchStream)torchStream.getTracks().forEach(t=>t.stop());torchTrack=null;torchStream=null;return true}}catch(e){return false}}
+  function tempToRGB(t){return{r:Math.round(255-t*.35),g:Math.round(190+t*.55),b:Math.round(110+t*1.45)}}
+  function applyLight(){const light=$('light'),glow=$('glow'),vign=$('vignette'),{r,g,b}=tempToRGB(temp),a=v=>`rgba(${r},${g},${b},${v})`;light.style.background=`radial-gradient(circle at 50% 30%,${a(1)} 0%,${a(.85)} 18%,${a(.45)} 40%,${a(.15)} 65%,transparent 85%)`;vign.classList.toggle('on',isOn);light.classList.remove('eco','std','turbo');if(isOn){light.classList.add('on',mode);glow.classList.add('on')}else{light.classList.remove('on');glow.classList.remove('on')}document.body.classList.toggle('lit',isOn);$('tempPreview').style.background=`rgb(${r},${g},${b})`;$('tempPreview').style.boxShadow=`0 0 16px rgba(${r},${g},${b},.8)`}
+  function flash(){const f=$('flash');f.classList.remove('fire');void f.offsetWidth;f.classList.add('fire')}
+  function vibrate(ms){if(navigator.vibrate)navigator.vibrate(ms)}
+  function render(){$('balance').textContent=balance.toLocaleString('ru-RU');$('chip-balance').textContent=balance.toLocaleString('ru-RU');$('pick-sum').textContent=picked.toLocaleString('ru-RU')}
+  function setStatus(text,cls=''){const s=$('status');s.textContent=text;s.className='status '+cls}
+  function toggleHonest(){honest=$('honest-mode').checked;if(honest&&isOn)setStatus('✅ Честный режим: выключение свободно','ok');else if(!isOn)setStatus('Нажми, чтобы включить — бесплатно')}
+  function setMode(el){const m=el.dataset.mode;if(m==='turbo'&&!premium){setStatus('🔒 Турбо-режим доступен только в Prestige','warn');return}mode=m;document.querySelectorAll('.modes .mode').forEach(x=>x.classList.remove('active'));el.classList.add('active');applyLight();if(isOn){const names={eco:'Эконом',std:'Стандарт',turbo:'Турбо'};setStatus('Режим: '+names[m],'ok')}}
+  function setTemp(){temp=+$('temp').value;applyLight()}
+  function toggleSpecial(type){if(!premium){setStatus('🔒 '+(type==='sos'?'SOS':'Стробоскоп')+' доступны только в Prestige','warn');return}if(!isOn){setStatus('Сначала включи фонарик','warn');return}if(special===type){special=null;$('strobe').className='';$('sosBtn').classList.remove('active');$('strobeBtn').classList.remove('active');setStatus('Спецрежим выключен','ok');return}special=type;$('strobe').className=type;$('sosBtn').classList.toggle('active',type==='sos');$('strobeBtn').classList.toggle('active',type==='strobe');setStatus(type==='sos'?'🆘 SOS активен':'✨ Стробоскоп активен','ok')}
+  async function handlePower(){if(!isOn){isOn=true;applyLight();flash();clickSound();vibrate(40);$('power').classList.remove('off-locked');const ok=await setRealTorch(true);if(ok)setStatus('🔆 Включено (реальная вспышка устройства)','ok');else{const names={eco:'Эконом',std:'Стандарт',turbo:'Турбо'};setStatus('🔆 Включено — '+names[mode],'ok')}return}if(honest||premium){isOn=false;special=null;$('strobe').className='';$('sosBtn').classList.remove('active');$('strobeBtn').classList.remove('active');applyLight();clickSound();vibrate(20);$('power').classList.remove('off-locked');await setRealTorch(false);setStatus(premium?'Выключено (Prestige)':'Выключено (честный режим)','ok');return}$('power').classList.add('off-locked');setStatus('🔒 Выключение только с Premium','warn');openModal('🔒 Выключение заблокировано','Фонарик включён бесплатно, но чтобы его выключить, нужна LUMEN X Prestige за 2000 ₽.<br><br>Купить сейчас?')}
+  function openModal(title,text){$('modal-title').innerHTML=title;$('modal-text').innerHTML=text;$('modal').classList.remove('hidden')}
+  function closeModal(){$('modal').classList.add('hidden')}
+  function showTopup(){$('topup').classList.remove('hidden');$('history').classList.add('hidden')}
+  function hideTopup(){$('topup').classList.add('hidden')}
+  function showHistory(){renderTx();$('history').classList.remove('hidden');$('topup').classList.add('hidden')}
+  function hideHistory(){$('history').classList.add('hidden')}
+  function pickAmount(el,sum){picked=sum;document.querySelectorAll('.amount').forEach(a=>a.classList.remove('active'));el.classList.add('active');render()}
+  function doTopup(){if(!picked)return alert('Выберите сумму');balance+=picked;transactions.unshift({type:'plus',title:'Пополнение',sum:picked,date:new Date().toLocaleTimeString('ru-RU')});picked=0;document.querySelectorAll('.amount').forEach(a=>a.classList.remove('active'));render();hideTopup();alert('✅ Кошелёк пополнен!')}
+  function buyPremium(){if(premium)return alert('У вас уже есть Prestige');if(balance<2000){alert('❌ Недостаточно средств. Не хватает '+(2000-balance)+' ₽');showTopup();return}balance-=2000;premium=true;transactions.unshift({type:'minus',title:'LUMEN X Prestige',sum:2000,date:new Date().toLocaleTimeString('ru-RU')});render();setStatus('✅ Prestige куплен! Всё разблокировано','ok');alert('🎉 Поздравляем! Доступны: выключение, Турбо, SOS/Стробоскоп, вспышка устройства.')}
+  function renderTx(){const list=$('tx-list');if(!transactions.length){list.innerHTML='<div style="color:var(--muted);font-size:13px">Пока нет операций</div>';return}list.innerHTML=transactions.map(t=>`<div class="tx"><span>${t.title} <small style="color:var(--muted)">${t.date}</small></span><span class="${t.type}">${t.type==='plus'?'+':'-'}${t.sum} ₽</span></div>`).join('')}
+  render();applyLight();
+  document.addEventListener('touchstart',()=>{if(!audioCtx)try{audioCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}},{once:true});
+</script>
+</body>
+</html>
